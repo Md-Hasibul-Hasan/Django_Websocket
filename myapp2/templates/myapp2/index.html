@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Group Name: {{ grp_name }} </h1>
+
+    <textarea id="chat-log" rows="10" cols="50"></textarea>
+    <input id='chat-message-input' type="text" size="100">
+    <input id='chat-message-submit' type="button" value="Send">
+
+    {{grp_name | json_script:"grp_name_id"}}
+    
+    <script>
+        const grp_nm = JSON.parse(document.getElementById('grp_name_id').textContent);
+        var ws = new WebSocket('ws://127.0.0.1:8000/ws/wsc/'+grp_nm+'/');
+
+        ws.onopen = function(e) {
+            console.log('Connection established...');
+        }
+
+        ws.onmessage = function(e) {
+            console.log('Message from server: ' + e.data);
+        }
+
+        ws.onclose = function(e) {
+            console.log('Connection closed...');
+        }
+
+        document.getElementById('chat-message-submit').onclick = function(e) {
+            const messageInputDom = document.getElementById('chat-message-input');
+            const message = messageInputDom.value;
+            ws.send(JSON.stringify({
+                'msg': message
+            }));
+            messageInputDom.value = '';
+        };
+    </script>
+</body>
+</html>

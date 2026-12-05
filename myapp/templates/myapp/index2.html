@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <h1>WebSocket Test</h1>
+
+    <textarea id="chat-log" placeholder="Chat log..." rows="20" cols="50">
+        {% for chat in chats %}
+            {{ chat.message }}
+        {% endfor %}
+    </textarea><br>
+    <input type="text" id="msgInput" placeholder="Type a message..." />
+    <button id="sendmsg">Send Message</button>
+
+    {{ room_name | json_script:"room-name" }}
+
+<script> 
+    const roomName = JSON.parse(document.getElementById('room-name').textContent);
+    const ws = new WebSocket(`ws://127.0.0.1:8000/ws/sc/${roomName}/`);
+    ws.onopen = function() {
+        console.log('Connected to WebSocket');
+    };
+    ws.onmessage = function(event) {
+        console.log('Message Received from server:', event.data);
+        const msg = JSON.parse(event.data);
+        document.querySelector('#chat-log').value += `${msg.message}\n`;
+        
+    };
+    ws.onclose = function() {
+        console.log('Disconnected from WebSocket',event);
+    };
+    ws.onerror = function(event) {
+        console.error('WebSocket error:', event.message);
+    };
+
+    document.getElementById('sendmsg').onclick = function(event){
+        const msgInput = document.getElementById('msgInput');
+        const message = msgInput.value;
+        ws.send(JSON.stringify({'message': message}));
+        msgInput.value = '';
+
+
+    }
+
+
+</script>
+
+
+</body>
+</html>
